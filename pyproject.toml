@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "he-cv-ucb"
+version = "0.1.0"
+description = "HE-CV-UCB: CVaR Bayesian optimization with unknown GP hyperparameters"
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [{ name = "ccvar-bo authors" }]
+dependencies = [
+    "torch>=2.6,<2.7",
+    "gpytorch==1.15.2",
+    "botorch==0.17.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "Box2D==2.3.10",       # robot-pushing simulator
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ccvar_bo*"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

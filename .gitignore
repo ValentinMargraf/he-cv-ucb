@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+results/
+figures_paper/
+notebooks/rq1_rkhs/results/
+notebooks/rq1_rkhs/figure_*
+*.log
+.venv/

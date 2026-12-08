@@ -1,0 +1,23 @@
+# Reviewer sensitivity study (beta = UCB exploration coefficient), part 3/3: beta=9.
+# Wide band: elimination fires later / more conservatively; matches the PRE-migration
+# sqrt(beta)=sqrt(9)=3 convention, so this is also a backwards-compatibility probe.
+
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle
+  - transfer_select_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 9.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_beta_sweep_b9
+parallelism:
+  n_procs: 4

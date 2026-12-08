@@ -1,0 +1,28 @@
+# Reviewer sensitivity study (beta = UCB exploration coefficient), part 1/3: beta=1.
+#
+# Fixes K=27 (full reactor BO pool) and sweeps beta ∈ {1, 3, 9} across three configs
+# (b1 / b3 / b9). The bound's K-penalty term is beta*sum(sigma_i), so a tighter band
+# (smaller beta) interacts with K differently from a wider one. Together with
+# exp_reactor_k_sweep, this addresses the reviewer's concern about the O(K) factor.
+#
+# beta=1: narrow band, elimination fires earlier / more aggressively.
+
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle
+  - transfer_select_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 1.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_beta_sweep_b1
+parallelism:
+  n_procs: 4

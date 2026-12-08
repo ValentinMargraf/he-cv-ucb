@@ -1,0 +1,57 @@
+# Reactor BO-SOURCED transfer pool, FAIR band, single unified convention. 2026-07-16.
+#
+# Compares BO-sourced expert pools against the UNIFORM per-scale pool (the only good
+# result so far: results/exp_reactor_ours_beta9, legacy-borda 0.237 / tail 0.330 vs
+# select_ucb 0.488, bma_ucb 0.318, oracle 1.523380).
+#
+# QUESTION under test: does BO-sourcing the expert pool (concentrated, acquisition-driven,
+# ~15-20x more ell_w spread + more tail-blind oversmoothers per memory
+# 'pool_sampling_scheme_lever') BEAT / revive vs the uniform per-scale pool? Reactor is
+# the POSITIVE CONTROL before repeating on microgrid/warfarin/portfolio/shortvol.
+#
+# ONE beta, ONE convention (2026-07-16 raw-beta migration): ours (transfer_ucb*) now use
+# mu +/- beta*sigma just like the rho_ucb baselines, so beta=3.0 gives EVERY method
+# coefficient 3 -- no sqrt/raw mismatch, no two-config split. (Pre-migration this needed
+# ours beta=9 / baselines beta=3 in separate files.) xi=0.5 is theory-faithful and lets
+# elimination actually fire (the old default 4.0 blocked it).
+#
+# POOLS (cache data/reactor_bo_experts/target9_alpha0.98_snap30-60-120.pkl, 9 experts/budget;
+# recipe_alpha 0.02 -> bot_alpha 0.98 matches the cache alpha):
+#   reactor_runaway_bo_b60  -- BO@60 snapshot pool  (spec 2026-07-14 predicted BEST)
+#   reactor_runaway_bo_b120 -- BO@120 snapshot pool (predicted tie/loss: mature, tail-aware)
+#   reactor_runaway_bo      -- full 27-expert pool (all 30/60/120 budgets, most diverse)
+#
+# Compare against the stored UNIFORM run in results/exp_reactor_ours_beta9 (coeff 3, same
+# alpha/n_init/seeds). Reduced local signal: --only-problem reactor_runaway_bo_b60 --only-seed 0.
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+recipe_alpha: 0.02        # worst-2% runaway corner; matched to _P_CC=0.015.
+n_initial: 16
+
+problems:
+                                                 # code -> clean same-code baseline (do NOT
+                                                 # compare BO pools to the stored beta9 pkls,
+                                                 # which predate 2026-07-16 working-tree edits)
+  reactor_runaway_bo_b60:   {n_iterations: 40}
+  reactor_runaway_bo_b120:  {n_iterations: 40}
+  reactor_runaway_bo:       {n_iterations: 40}
+
+methods:
+  - random_search
+  - rho_ucb_mle            # from-scratch single-task MLE GP + CV-UCB (NO transfer/pool)
+  - rho_ts_mle             # from-scratch single-task MLE GP + CV-TS  (NO transfer/pool)
+  - rho_kg                 # from-scratch single-task MLE GP + KG-apx (Cakmak, NO transfer/pool)
+  - transfer_select_ucb    # argmax-evidence expert + CV-UCB   -- binding baseline
+  - transfer_select_ts     # argmax-evidence expert + CV-TS
+  - transfer_select_kg     # argmax-evidence expert + KG-apx    -- NOTE: KG-apx is memory-heavy
+  - transfer_bma_ucb       # evidence-weighted BMA (RGPE-lite) -- binding baseline (danger-tie)
+  - transfer_ucb           # OURS: legacy (Ziomek signed-sum) elimination
+
+acqf_options:
+  beta: 3.0               # raw-beta: coefficient 3 for OURS and baselines alike
+  xi: 0.5                 # theory-faithful; lets elimination fire (old 4.0 blocked it)
+
+results_dir: results/exp_reactor_bo_fair
+parallelism:
+  n_procs: 6              # b60/b120 = 9-expert (~685MB/run); full bo = 27-expert (~3x GP list)
+                          # -> run under scripts/run_capped.sh so an OOM kills a worker, not
+                          # the desktop. Recover with --skip-existing.

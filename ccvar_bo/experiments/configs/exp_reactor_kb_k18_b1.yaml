@@ -1,0 +1,20 @@
+# K x beta interaction study — K=18, beta=1.
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo_k18: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle
+  - transfer_select_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 1.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_kb_interaction/k18_b1
+parallelism:
+  n_procs: 4

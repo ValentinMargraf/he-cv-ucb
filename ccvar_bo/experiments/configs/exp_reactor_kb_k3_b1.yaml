@@ -1,0 +1,23 @@
+# K x beta interaction study — K=3, beta=1.
+# Part of a 4x3 grid (K in {3,9,18,27} x beta in {1,3,9}).
+# Existing data covers K=27 row (exp_reactor_beta_sweep_b{1,3,9}) and
+# beta=3 column (exp_reactor_k_sweep). This config fills the missing cell.
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo_k3: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle
+  - transfer_select_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 1.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_kb_interaction/k3_b1
+parallelism:
+  n_procs: 4

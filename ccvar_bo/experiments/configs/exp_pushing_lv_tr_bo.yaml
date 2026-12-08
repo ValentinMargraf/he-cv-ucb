@@ -1,0 +1,31 @@
+# Paper-push transfer comparability row, BO-SOURCED pool (methodological
+# consistency with push_goal/spear/reactor): one rho_ucb campaign per rotated
+# source goal, iter-132 (@120) snapshot, leave-nothing-out (target = fixed angle 0).
+# Requires the per-source caches (build_pushing_lv_bo_experts.sbatch) first.
+# Note: BO-sourcing under-samples w, so the pool's w-lengthscale is smoother than
+# the offline space-filling pool (exp_pushing_lv_tr.yaml). Report the borda rule.
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+recipe_alpha: 0.3
+n_initial: 10            # 2*d (d=5)
+
+problems:
+  pushing_lv_bo: {n_iterations: 100}
+
+methods:
+  - transfer_ucb
+  - transfer_select_ucb
+  - transfer_select_ts
+  - transfer_select_kg
+  - transfer_bma_ucb
+  - random_search
+  - rho_ucb_mle            # from-scratch single-task MLE GP + CV-UCB (NO transfer/pool)
+  - rho_ts_mle             # from-scratch single-task MLE GP + CV-TS  (NO transfer/pool)
+  - rho_kg                 # from-scratch single-task MLE GP + KG-apx (Cakmak, NO transfer/pool)
+
+acqf_options:
+  beta: 3.0
+  xi: 0.5
+
+results_dir: results/exp_pushing_lv_tr_bo
+parallelism:
+  n_procs: 4

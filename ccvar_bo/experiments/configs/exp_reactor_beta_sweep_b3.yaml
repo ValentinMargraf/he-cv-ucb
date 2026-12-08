@@ -1,0 +1,22 @@
+# Reviewer sensitivity study (beta = UCB exploration coefficient), part 2/3: beta=3.
+# This is the NOMINAL value used throughout the paper (the baseline comparison point).
+
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle
+  - transfer_select_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 3.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_beta_sweep_b3
+parallelism:
+  n_procs: 4

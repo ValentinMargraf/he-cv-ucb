@@ -1,0 +1,37 @@
+# Reviewer sensitivity study (K = candidate-set size).
+#
+# The regret bound is O(K), prompting the question of whether empirical performance
+# degrades proportionally. All four variants draw from the SAME 27-expert BO pool
+# (9 reactor sources x 3 budget snapshots); we subsample to K ∈ {3, 9, 18, 27} with
+# a fixed seed (42) so the only variable is pool size, not pool content.
+#
+# Methods: our method (transfer_ucb), the binding transfer baseline (transfer_select_ucb),
+# and the single-task anchor (rho_ucb_mle).  5 seeds suffice for a focused ablation.
+#
+# Run (sequential, can parallelise across K variants on separate nodes):
+#   python -m ccvar_bo.experiments.run \
+#       --config ccvar_bo/experiments/configs/exp_reactor_k_sweep.yaml \
+#       --skip-existing
+
+seeds: [0, 1, 2, 3, 4]
+recipe_alpha: 0.02
+n_initial: 16
+
+problems:
+  reactor_runaway_bo_k3:  {n_iterations: 40}
+  reactor_runaway_bo_k9:  {n_iterations: 40}
+  reactor_runaway_bo_k18: {n_iterations: 40}
+  reactor_runaway_bo_k27: {n_iterations: 40}
+
+methods:
+  - rho_ucb_mle           # single-task anchor (no transfer, no pool)
+  - transfer_select_ucb   # binding baseline: argmax-evidence expert
+  - transfer_ucb          # OURS: legacy elimination + medoid
+
+acqf_options:
+  beta: 3.0
+  xi: 0.5
+
+results_dir: results/exp_reactor_k_sweep
+parallelism:
+  n_procs: 4

@@ -1,0 +1,41 @@
+# SPEAR K-subpopulation transfer, BO-SOURCED experts, FAIR band. 2026-07-16 (phase B).
+#
+# Pool = rho_ucb snapshots per source cluster. ONE build (spear_cluster_bo_build.sbatch,
+# parallel array over clusters) produces ALL snapshot budgets; each budget is run as a
+# SEPARATE experiment (spear_cluster_bo{30,60,90,120}_tr_t{c}) -- reactor's b60-vs-b120,
+# but 4 budgets. Uniform-vs-BO and budget-vs-budget are the two comparisons.
+# REQUIRES the pre-built per-cluster _spear_cluster_bo_experts_c*.json.
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+recipe_alpha: 0.3
+n_initial: 40
+
+# All 4 budgets x 4 strong clusters. The sbatch's --only-problem picks one budget's set.
+problems:
+  # 3-kernel A/B pool (_k3.json; matern_1.5/matern_2.5/rbf round-robin). Run with K3=1.
+  spear_cluster_bo120k3_tr_t1: {n_iterations: 80}
+  spear_cluster_bo120k3_tr_t2: {n_iterations: 80}
+  spear_cluster_bo120k3_tr_t5: {n_iterations: 80}
+  spear_cluster_bo120k3_tr_t6: {n_iterations: 80}
+  spear_cluster_bo300k3_tr_t1: {n_iterations: 80}
+  spear_cluster_bo300k3_tr_t2: {n_iterations: 80}
+  spear_cluster_bo300k3_tr_t5: {n_iterations: 80}
+  spear_cluster_bo300k3_tr_t6: {n_iterations: 80}
+
+methods:
+  - random_search
+  - rho_ucb_mle            # from-scratch single-task MLE GP + CV-UCB (NO transfer/pool)
+  - rho_ts_mle             # from-scratch single-task MLE GP + CV-TS  (NO transfer/pool)
+  - rho_kg                 # from-scratch single-task MLE GP + KG-apx (Cakmak, NO transfer/pool)
+  - transfer_select_ucb
+  - transfer_select_ts
+  - transfer_select_kg     # argmax-evidence expert + KG-apx (heavier -- more mem)
+  - transfer_bma_ucb
+  - transfer_ucb
+
+acqf_options:
+  beta: 3.0
+  xi: 0.5
+
+results_dir: results/exp_spear_cluster_bo
+parallelism:
+  n_procs: 4

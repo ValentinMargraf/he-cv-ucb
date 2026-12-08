@@ -1,0 +1,47 @@
+# SPEAR K-subpopulation transfer, UNIFORM-grid experts, FAIR band. 2026-07-16.
+#
+# Real algorithm-configuration data (AClib SWV, 604 instances, SPEAR SAT solver):
+# cluster instances into K=8 structural sub-families (k-means on PCA-10 SATzilla
+# features); hold ONE cluster out as the target; credal pool = one frozen expert per
+# SOURCE cluster (leave-one-cluster-out). TRUTH = exact CVaR_0.7 over the target
+# cluster's MEASURED runtimes -- a GIVEN objective (nothing tuned; only design choice
+# is the ISAC-style clustering). This is the un-self-engineered domain.
+#
+# Experts here = the UNIFORM-grid offline fit (space-fill on each cluster's runtime
+# samples, n_offline=300). A BO-sourced variant (snapshot BO per source cluster)
+# follows separately, mirroring reactor uniform-vs-bo.
+#
+# The decisive question the static gate CANNOT answer (docstring): the pool CONTAINS a
+# much-better expert (pool-best ~120 vs select ~305-1797 = 2.5-8x headroom) -- does the
+# BO LOOP's active lacing + ELIMINATION capture that headroom that the passive pick misses?
+# If yes, this is the elimination-mechanism win reactor did NOT provide (there elim was inert).
+#
+# FAIR band (raw-beta 2026-07-16): beta=3 -> coeff 3 for ours AND baselines; xi=0.5 lets
+# elimination fire. alpha=0.7 (worst-30%): 0.9 is timeout-saturated on SWV (see he_grid).
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+recipe_alpha: 0.3         # fraction-of-worst -> bot_alpha 0.7 = worst-30% runtime tail
+n_initial: 40
+
+# Only the STRONG-headroom clusters (static gate: select_med 2.7k-16k vs pool-best 116-1344).
+# Clusters 0/3/4/7 have weak/no headroom -> excluded from the first decisive run. Add them
+# back later for completeness. Run one cluster at a time via --array (60-blocks).
+problems:
+  spear_cluster_tr_t1: {n_iterations: 80}   # headroom ~14672 (108 inst)
+  spear_cluster_tr_t2: {n_iterations: 80}   # headroom ~4273  (65 inst)
+  spear_cluster_tr_t5: {n_iterations: 80}   # headroom ~1937  (42 inst)
+  spear_cluster_tr_t6: {n_iterations: 80}   # headroom ~2641  (98 inst)
+
+methods:
+  - random_search
+  - transfer_select_ucb    # argmax-evidence expert, CV-UCB   -- binding baseline (misses headroom)
+  - transfer_select_ts     # argmax-evidence expert, CV-TS    -- TS self-corrects (memory) -> key baseline
+  - transfer_bma_ucb       # evidence-weighted BMA (RGPE-lite) -- binding baseline
+  - transfer_ucb           # OURS: legacy (Ziomek signed-sum) elimination
+
+acqf_options:
+  beta: 3.0               # raw-beta: coefficient 3 for ours and baselines alike
+  xi: 0.5                 # theory-faithful; lets elimination fire
+
+results_dir: results/exp_spear_cluster_uniform
+parallelism:
+  n_procs: 4
